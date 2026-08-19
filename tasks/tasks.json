@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ext-01",
+    "category": "extraction",
+    "prompt": "Extract the invoice total from this text:\n\n'Invoice #4821 — Acme Corp. Issued 2026-03-14. Subtotal: 1,240.00 EUR. VAT (21%): 260.40 EUR. Total due: 1,500.40 EUR. Payment within 30 days.'\n\nWhat is the total amount due, in EUR?",
+    "expected": {"type": "numeric", "value": 1500.40}
+  },
+  {
+    "id": "ext-02",
+    "category": "extraction",
+    "prompt": "Extract the requested field from this text:\n\n'Meeting notes (Apr 2): attendees were L. Torres (PM), K. Ibarra (QA) and M. Chen (Eng). Next review moved from April 9 to April 16. Blocker: staging DB migration owned by K. Ibarra.'\n\nWho owns the staging DB migration? Answer with the name exactly as written.",
+    "expected": {"type": "exact", "value": "K. Ibarra"}
+  },
+  {
+    "id": "ext-03",
+    "category": "extraction",
+    "prompt": "From this log line, extract the HTTP status code:\n\n'2026-01-08T11:42:03Z api-gw-3 GET /v2/users/8841/orders?page=2 431ms status=503 upstream=orders-svc retry=1'",
+    "expected": {"type": "exact", "value": "503"}
+  },
+  {
+    "id": "ext-04",
+    "category": "extraction",
+    "prompt": "Extract the flight number of the DELAYED flight:\n\n'Departures 14:00-15:00 — IB3402 to Madrid: boarding. VY1266 to Barcelona: on time. EZY7821 to London: delayed 45 min. TP1049 to Lisbon: cancelled.'",
+    "expected": {"type": "exact", "value": "EZY7821"}
+  },
+  {
+    "id": "ext-05",
+    "category": "extraction",
+    "prompt": "From this bibliography entry, extract the year of publication:\n\n'Sutton, R. S., & Barto, A. G. Reinforcement Learning: An Introduction (2nd ed.). MIT Press, Cambridge, MA, 2018. ISBN 978-0262039246.'",
+    "expected": {"type": "exact", "value": "2018"}
+  },
+  {
+    "id": "rea-01",
+    "category": "reasoning",
+    "prompt": "A tank holds 2,400 liters. Pump A fills it at 40 L/min, pump B drains it at 25 L/min. Both run at the same time starting from an empty tank. After how many minutes is the tank full?",
+    "expected": {"type": "numeric", "value": 160}
+  },
+  {
+    "id": "rea-02",
+    "category": "reasoning",
+    "prompt": "Ana is taller than Bea. Carla is shorter than Bea. Diana is taller than Ana. Who is the second tallest?",
+    "expected": {"type": "exact", "value": "Ana"}
+  },
+  {
+    "id": "rea-03",
+    "category": "reasoning",
+    "prompt": "A shop applies a 20% discount and then adds 10% tax on the discounted price. If the final price is 132.00 EUR, what was the original price in EUR?",
+    "expected": {"type": "numeric", "value": 150}
+  },
+  {
+    "id": "rea-04",
+    "category": "reasoning",
+    "prompt": "In a round-robin tournament every team plays every other team exactly once. If there are 45 matches in total, how many teams are there?",
+    "expected": {"type": "numeric", "value": 10}
+  },
+  {
+    "id": "rea-05",
+    "category": "reasoning",
+    "prompt": "A train leaves station X at 09:20 travelling at 90 km/h. Another train leaves station Y (270 km away) at 10:20 travelling at 90 km/h towards X. At what time do they meet? Answer in HH:MM 24h format.",
+    "expected": {"type": "exact", "value": "11:20"}
+  },
+  {
+    "id": "tool-01",
+    "category": "tool_use",
+    "prompt": "What is 847,293 multiplied by 652,187? Answer with the exact integer.",
+    "expected": {"type": "numeric", "value": 552593479791}
+  },
+  {
+    "id": "tool-02",
+    "category": "tool_use",
+    "prompt": "What day of the week was 1994-03-17? Answer with the English weekday name.",
+    "expected": {"type": "exact", "value": "Thursday"}
+  },
+  {
+    "id": "tool-03",
+    "category": "tool_use",
+    "prompt": "How many days are there between 2023-11-28 and 2026-02-14 (exclusive of the start date, inclusive of the end date)?",
+    "expected": {"type": "numeric", "value": 809}
+  },
+  {
+    "id": "tool-04",
+    "category": "tool_use",
+    "prompt": "What is the square root of 98,585,041? Answer with the exact integer.",
+    "expected": {"type": "numeric", "value": 9929}
+  },
+  {
+    "id": "tool-05",
+    "category": "tool_use",
+    "prompt": "Compute the SHA-256 hash of the ASCII string 'agent' and give the first 8 hex characters.",
+    "expected": {"type": "exact", "value": "d4f0bc5a"}
+  }
+]
