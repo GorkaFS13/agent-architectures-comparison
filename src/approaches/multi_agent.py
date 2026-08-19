@@ -29,7 +29,8 @@ PLANNER_SYSTEM = (
     "If instead the task is simple enough to answer directly with full "
     "confidence, reply with a single line:\n"
     "ANSWER: <your final answer>\n"
-    "Never do both."
+    "The ANSWER line must contain only the value asked for — no units unless "
+    "requested, no explanations. Never output both STEP and ANSWER lines."
 )
 
 WORKER_SYSTEM = (

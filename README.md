@@ -84,15 +84,20 @@ The server reuses the exact functions the agents call (`src/tools.py`) — one s
 
 ## 📈 Results
 
-*(pending: fill by running the three approaches against a real provider, then `python -m src.report`)*
-
 | Approach | Provider | Accuracy | extraction | reasoning | tool_use | Tokens | Mean latency |
 |---|---|---|---|---|---|---|---|
-| prompting | — | — | — | — | — | — | — |
-| single-agent | — | — | — | — | — | — | — |
-| multi-agent | — | — | — | — | — | — | — |
+| prompting | claude-haiku-4-5 | 93% | 5/5 | 5/5 | 4/5 | 5,481 | 2.22s |
+| single-agent | claude-haiku-4-5 | 100% | 5/5 | 5/5 | 5/5 | 36,706 | 2.33s |
+| prompting | claude-opus-5 | 93% | 5/5 | 5/5 | 4/5 | 21,040 | 13.79s |
+| single-agent | claude-opus-5 | 100% | 5/5 | 5/5 | 5/5 | 27,276 | 5.19s |
+| multi-agent | claude-opus-5 | 100% | 5/5 | 5/5 | 5/5 | 10,496 | 4.31s |
 
-**Hypotheses to verify**: direct prompting should fail the big multiplication and the hash (LLMs can't do SHA-256 mentally); the single agent should recover them at a token premium; the multi-agent should match the single agent on this battery while spending more tokens — its coordination overhead only pays off on tasks wider than these. Let's see.
+**What actually happened** (hypothesis: prompting would fail the big multiplication and the hash; agents would recover them at a token premium; multi-agent would cost the most):
+
+- **Without tools, both models failed exactly one task — the same one: SHA-256.** Everything else, including the 12-digit multiplication, current frontier models solve mentally. But *how* they failed differs: Haiku hallucinated a confident wrong hash in 179 tokens; Opus burned **148 seconds and ~16K reasoning tokens** trying to compute a hash mentally, and still failed. The small model fails cheap, the frontier model fails expensively — making direct prompting the **most expensive Opus run** ($0.48 vs $0.16 for the agent). Agents don't just add capability; they cap the cost of impossible tasks.
+- **With tools, the $1/MTok model matches the $5/MTok model: both 15/15.** On this battery, tool access mattered more than model size.
+- **The multi-agent was the *cheapest* Opus run** (10.5K tokens, $0.09) — the opposite of the hypothesis. The planner acts as a router: it answers easy tasks directly (one short call, no team) and only spins up workers for tool-heavy ones. Decomposition overhead was only paid on 2 of 15 tasks.
+- **Lesson learned the hard way:** the first multi-agent run scored 14/15 — the planner *reasoned correctly* but appended an explanation to its ANSWER line, because the planner's direct-answer path had a weaker output contract than the workers'. In a multi-agent system, **every exit point needs the full output contract**. One prompt line fixed it.
 
 ---
 
@@ -104,7 +109,7 @@ The server reuses the exact functions the agents call (`src/tools.py`) — one s
 - [x] Approach (c): multi-agent with LangGraph (planner → workers → synthesizer)
 - [x] Tools exposed through an MCP server
 - [x] Results table generator (`src/report.py`)
-- [ ] Results + trade-off analysis (accuracy vs tokens vs latency) on a real provider
+- [x] Results + trade-off analysis on claude-opus-5 and claude-haiku-4-5
 
 ---
 
