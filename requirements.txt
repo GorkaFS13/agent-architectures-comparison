@@ -1,1 +1,3 @@
 anthropic>=0.60
+langgraph>=0.4
+mcp>=2.0

@@ -1,14 +1,9 @@
-"""Approach (b): a single agent — one LLM in a tool-use loop.
-
-The model decides when to call tools (calculator, dates, hashing); the loop
-executes them and feeds results back until the model answers or the turn
-budget runs out.
-"""
+"""Approach (b): a single agent — one LLM in a tool-use loop."""
 
 from __future__ import annotations
 
-from ..tools import TOOLS, execute_tool
 from ..types import RunResult
+from .tool_loop import MAX_TURNS, run_tool_loop  # noqa: F401  (MAX_TURNS re-exported for tests)
 
 SYSTEM = (
     "You are an agent solving a task. You have tools available: use them for "
@@ -22,31 +17,6 @@ SYSTEM = (
     "requested, no explanations."
 )
 
-MAX_TURNS = 8
-
 
 def run_task(task: dict, provider) -> RunResult:
-    messages = [{"role": "user", "content": task["prompt"]}]
-    result = RunResult(text="")
-
-    for _ in range(MAX_TURNS):
-        response = provider.chat(messages, tools=TOOLS, system=SYSTEM)
-        result.llm_calls += 1
-        result.input_tokens += response.input_tokens
-        result.output_tokens += response.output_tokens
-
-        if response.refused:
-            return result
-        result.text = response.text
-        if not response.tool_calls:
-            return result
-
-        messages.append({"role": "assistant", "content": response.text,
-                         "tool_calls": response.tool_calls})
-        for call in response.tool_calls:
-            messages.append({
-                "role": "tool", "tool_call_id": call.id, "name": call.name,
-                "content": execute_tool(call.name, call.arguments),
-            })
-
-    return result  # turn budget exhausted: last text stands, likely no ANSWER line
+    return run_tool_loop(task["prompt"], provider, SYSTEM)
