@@ -40,9 +40,10 @@ python -m src.run --approach prompting --provider mock
 
 # Claude (uses ANTHROPIC_API_KEY)
 python -m src.run --approach prompting --provider anthropic --model claude-opus-5
+python -m src.run --approach single-agent --provider anthropic --model claude-opus-5
 
-# Local model via Ollama (free, reproducible)
-python -m src.run --approach prompting --provider ollama --model llama3.1
+# Local model via Ollama (free, reproducible; needs a tool-capable model)
+python -m src.run --approach single-agent --provider ollama --model llama3.1
 
 # Run the harness tests
 pytest
@@ -68,7 +69,7 @@ Results land in `results/<approach>-<provider>.json` with per-task records and a
 
 - [x] Task battery + evaluation harness (code-verified expected values)
 - [x] Approach (a): direct prompting
-- [ ] Approach (b): single agent with tools (ReAct)
+- [x] Approach (b): single agent with native tool use (calculator, dates, hashing)
 - [ ] Approach (c): multi-agent with LangGraph
 - [ ] Tools exposed through an MCP server
 - [ ] Results + trade-off analysis (accuracy vs tokens vs latency)
@@ -79,11 +80,12 @@ Results land in `results/<approach>-<provider>.json` with per-task records and a
 
 ```
 tasks/tasks.json        # the battery: prompts + code-verified expected values
-src/providers.py        # Anthropic SDK · Ollama HTTP · mock, one interface
-src/approaches/         # one module per architecture
+src/providers.py        # Anthropic SDK · Ollama HTTP · mock — one normalized chat interface
+src/tools.py            # agent tools: AST-sandboxed calculator, dates, sha256
+src/approaches/         # one module per architecture (prompting, single_agent, ...)
 src/evaluate.py         # answer extraction + scoring (exact / contains / numeric)
-src/run.py              # CLI runner: battery → results JSON + summary
-tests/                  # harness tests
+src/run.py              # CLI runner: battery → results JSON (accuracy, tokens, latency)
+tests/                  # harness, tools and agent-loop tests (no network needed)
 results/                # run outputs (gitignored)
 ```
 

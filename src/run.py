@@ -2,8 +2,8 @@
 
 Usage:
     python -m src.run --approach prompting --provider mock
-    python -m src.run --approach prompting --provider anthropic --model claude-opus-5
-    python -m src.run --approach prompting --provider ollama --model llama3.1
+    python -m src.run --approach single-agent --provider anthropic --model claude-opus-5
+    python -m src.run --approach single-agent --provider ollama --model llama3.1
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from pathlib import Path
 from .approaches import APPROACHES
 from .evaluate import extract_answer, score
 from .providers import get_provider
+from .types import RunResult
 
 
 def main() -> None:
@@ -36,20 +37,24 @@ def main() -> None:
     for task in tasks:
         start = time.perf_counter()
         try:
-            output = run_approach(task, provider)
+            result = run_approach(task, provider)
             error = None
         except Exception as exc:  # a crashed task counts as failed, not as a crashed run
-            output, error = "", f"{type(exc).__name__}: {exc}"
+            result, error = RunResult(text=""), f"{type(exc).__name__}: {exc}"
         latency = time.perf_counter() - start
 
-        answer = extract_answer(output)
+        answer = extract_answer(result.text)
         passed = error is None and score(task, answer)
         records.append({
             "id": task["id"], "category": task["category"],
-            "passed": passed, "answer": answer, "latency_s": round(latency, 2),
+            "passed": passed, "answer": answer,
+            "latency_s": round(latency, 2), "llm_calls": result.llm_calls,
+            "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
             "error": error,
         })
-        print(f"[{'PASS' if passed else 'FAIL'}] {task['id']} ({latency:.1f}s)"
+        print(f"[{'PASS' if passed else 'FAIL'}] {task['id']} "
+              f"({latency:.1f}s, {result.llm_calls} calls, "
+              f"{result.input_tokens + result.output_tokens} tok)"
               + (f" — {error}" if error else ""))
 
     summary = summarize(records)
@@ -61,7 +66,8 @@ def main() -> None:
     }, indent=2))
 
     print(f"\n{args.approach} on {provider.name}: "
-          f"{summary['passed']}/{summary['total']} ({summary['accuracy']:.0%})")
+          f"{summary['passed']}/{summary['total']} ({summary['accuracy']:.0%}) | "
+          f"{summary['total_tokens']} tokens | {summary['mean_latency_s']}s mean latency")
     for category, stats in summary["by_category"].items():
         print(f"  {category}: {stats['passed']}/{stats['total']}")
     print(f"Results written to {out_path}")
@@ -78,6 +84,8 @@ def summarize(records: list[dict]) -> dict:
         "total": total, "passed": passed,
         "accuracy": passed / total if total else 0.0,
         "mean_latency_s": round(sum(r["latency_s"] for r in records) / total, 2) if total else 0,
+        "total_tokens": sum(r["input_tokens"] + r["output_tokens"] for r in records),
+        "total_llm_calls": sum(r["llm_calls"] for r in records),
         "by_category": dict(by_category),
     }
 

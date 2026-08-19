@@ -1,7 +1,7 @@
-from . import prompting
+from . import prompting, single_agent
 
 APPROACHES = {
     "prompting": prompting.run_task,
-    # "single-agent": added in phase 3 (one agent + tools)
+    "single-agent": single_agent.run_task,
     # "multi-agent": added in phase 4 (LangGraph planner + workers)
 }
